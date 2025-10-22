@@ -13,7 +13,7 @@ ReelAudio Experience is a premium streaming portal for curated short films. Crea
 
 ## Stack
 - PHP 8+ (tested with PDO + MySQL)
-- MySQL / MariaDB
+- MySQL
 - HTML5, CSS3, Vanilla JavaScript
 
 ## Getting Started
