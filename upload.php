@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/media.php';
 require_once __DIR__ . '/includes/utils.php';
 
-require_login();
+require_admin();
 
 $genres = fetch_all_genres();
 $errors = [];
@@ -121,7 +121,7 @@ include __DIR__ . '/templates/header.php';
             </div>
         <?php endif; ?>
 
-        <form class="upload-form" method="post" enctype="multipart/form-data">
+        <form class="upload-form" method="post" enctype="multipart/form-data" data-confirm="Publish this title to the catalogue?">
             <div class="form-grid">
                 <label>Title
                     <input type="text" name="title" value="<?= e($_POST['title'] ?? ''); ?>" required />

@@ -10,6 +10,7 @@ ReelAudio Experience is a premium streaming portal for curated short films. Crea
 - Audio app experience with a curated playlist-style interface.
 - Creator dashboard summarising catalogue stats.
 - Profile management with editable details and creator avatar upload.
+- Administrator console with security tooling, playback history, and CDN/engine insights.
 
 ## Stack
 - PHP 8+ (tested with PDO + MySQL)
@@ -23,7 +24,8 @@ ReelAudio Experience is a premium streaming portal for curated short films. Crea
    ```
 2. Update the database credentials in `includes/config.php` if they differ from your local setup.
 3. Place the project in your server root (e.g., `c:/xampp/htdocs/RAE`) and ensure the `uploads/` directories are writable by the web server.
-4. Navigate to `http://localhost/RAE/index.php` to explore the catalogue.
+4. (Optional but recommended) Seed an administrator account by running `php admin/create_admin.php` from the project root. Update the email/password inside the script beforehand if needed.
+5. Navigate to `http://localhost/RAE/index.php` to explore the catalogue.
 
 ## Uploading Titles
 - Create an account via the “Join” button, sign in, and head to the Upload page.
@@ -47,4 +49,10 @@ uploads/           Storage directories for uploaded media (ensure writable).
 - Maximum video upload size is set to ~1GB by default; adjust `MAX_VIDEO_SIZE` in `includes/config.php` if necessary.
 - The schema pre-populates a handful of genres. Extend `genres` to match your catalogue needs.
 - Existing databases should add the avatar column with `ALTER TABLE users ADD COLUMN profile_image VARCHAR(255) NULL AFTER password_hash;`.
+- Existing databases should also create the watch history table (see `database.sql`) to enable the admin activity feed.
 - No cron jobs or background processing are required; all streaming uses native HTML5 players.
+
+## Admin Access
+- Default admin credentials (after running the seeder) are `admin@rae.local` / `Admin@123!`. Update or disable the seeder script after first run.
+- Only accounts with the `admin` role can reach `admin/dashboard.php`. Regular profile users will be redirected if they attempt to access the console.
+- Administrators can review platform security metrics, watch history, and hashed user credentials directly from the dashboard.

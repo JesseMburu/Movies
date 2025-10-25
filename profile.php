@@ -107,10 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($password !== '') {
-        if (strlen($password) < 8) {
-            $errors[] = 'New password should be at least 8 characters.';
-        } elseif ($password !== $confirm) {
+        if ($password !== $confirm) {
             $errors[] = 'Password confirmation does not match.';
+        } elseif ($message = validate_password_strength($password, $name, $email)) {
+            $errors[] = $message;
         }
     }
 
@@ -194,7 +194,7 @@ include __DIR__ . '/templates/header.php';
                 </div>
             <?php endif; ?>
 
-            <form class="profile-form" method="post" enctype="multipart/form-data">
+            <form class="profile-form" method="post" enctype="multipart/form-data" data-confirm="Save these profile changes?">
                 <div class="profile-avatar">
                     <div class="profile-avatar__preview">
                         <img src="<?= e($avatarPublic); ?>" alt="Profile photo">

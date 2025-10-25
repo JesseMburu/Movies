@@ -2,6 +2,8 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/media.php';
 require_once __DIR__ . '/includes/utils.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/admin.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $media = $id ? fetch_media_by_id($id) : null;
@@ -24,6 +26,13 @@ if ($media) {
             default => 'audio/mpeg',
         };
     }
+}
+
+$current = current_user();
+if ($media) {
+    $device = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+    $quality = $_GET['quality'] ?? 'auto';
+    record_watch_event($current['id'] ?? null, $media['id'], $device, $quality);
 }
 
 include __DIR__ . '/templates/header.php';

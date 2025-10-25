@@ -11,6 +11,51 @@ function ensure_session(): void
 
 define('PASSWORD_COST', 12);
 
+function validate_password_strength(string $password, ?string $name = null, ?string $email = null): ?string
+{
+    if (strlen($password) < 10) {
+        return 'Password must be at least 10 characters long.';
+    }
+
+    if (!preg_match('/[A-Z]/', $password)) {
+        return 'Password must contain at least one uppercase letter.';
+    }
+
+    if (!preg_match('/[a-z]/', $password)) {
+        return 'Password must contain at least one lowercase letter.';
+    }
+
+    if (!preg_match('/[0-9]/', $password)) {
+        return 'Password must include at least one number.';
+    }
+
+    if (!preg_match('/[!@#$%^&*()_\-+=\[{\]};:,.<>?]/', $password)) {
+        return 'Password must include at least one special character.';
+    }
+
+    if (preg_match('/(.)\1{3,}/', $password)) {
+        return 'Password cannot contain the same character repeated four or more times.';
+    }
+
+    $lower = strtolower($password);
+    $blocked = ['password', '1234', 'abcd', 'qwerty', 'letmein', 'admin'];
+    foreach ($blocked as $term) {
+        if (str_contains($lower, $term)) {
+            return 'Password is too easy to guess. Choose something more complex.';
+        }
+    }
+
+    if ($email && str_contains($lower, strtolower($email))) {
+        return 'Password cannot include your email.';
+    }
+
+    if ($name && str_contains($lower, strtolower(str_replace(' ', '', $name)))) {
+        return 'Password cannot include your name.';
+    }
+
+    return null;
+}
+
 function current_user(): ?array
 {
     ensure_session();
@@ -35,6 +80,28 @@ function login_user(array $user): void
         'role' => $user['role'],
         'profile_image' => $user['profile_image'] ?? null,
     ];
+}
+
+function is_admin(): bool
+{
+    $user = current_user();
+    return $user && $user['role'] === 'admin';
+}
+
+function require_admin(): void
+{
+    ensure_session();
+    if (is_admin()) {
+        return;
+    }
+
+    $base = rtrim(BASE_URL, '/');
+    if (current_user()) {
+        header('Location: ' . $base . '/dashboard.php');
+    } else {
+        header('Location: ' . $base . '/login.php');
+    }
+    exit;
 }
 
 function logout_user(): void

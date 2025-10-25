@@ -4,8 +4,9 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/utils.php';
 
 ensure_session();
-if (current_user()) {
-    header('Location: dashboard.php');
+if ($current = current_user()) {
+    $target = $current['role'] === 'admin' ? 'admin/dashboard.php' : 'dashboard.php';
+    header('Location: ' . $target);
     exit;
 }
 
@@ -22,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = attempt_login($email, $password);
         if ($user) {
             login_user($user);
-            header('Location: dashboard.php');
+            $target = $user['role'] === 'admin' ? 'admin/dashboard.php' : 'dashboard.php';
+            header('Location: ' . $target);
             exit;
         }
         $error = 'Invalid credentials provided.';

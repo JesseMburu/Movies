@@ -94,4 +94,22 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.readAsDataURL(file);
         });
     }
+
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const message = form.getAttribute('data-confirm') || 'Are you sure you want to continue?';
+            if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    document.querySelectorAll('a[data-confirm], button[data-confirm]').forEach((element) => {
+        element.addEventListener('click', (event) => {
+            const message = element.getAttribute('data-confirm') || 'Are you sure you want to continue?';
+            if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
 });
